@@ -58,22 +58,18 @@ import os
 import time
 import exifread
 
+import config
+
 
 #################################################################################################################
 #   USER ADJUSTABLE VARIABLES   
-input_folder_path = Path(r"E:\other")
-output_folder_path = Path(r"D:\Drives_Organized")
-sort_by_year = True
-sort_by_month = False
-oldest_folder_year = 2000
-newest_folder_year = 2026
-debug_mode = False
+input_folder_path = Path(config.input_folder_path)
+output_folder_path = Path(config.output_folder_path)
 
 
 #################################################################################################################
 #   MAIN SCRIPT 
-months = {"January": 1, "February": 2, "March": 3, "April": 4, "May": 5, "June": 6, "July": 7, 
-          "August": 8, "September": 9, "October": 10, "November": 11, "December": 12}
+months = {"January": 1, "February": 2, "March": 3, "April": 4, "May": 5, "June": 6, "July": 7, "August": 8, "September": 9, "October": 10, "November": 11, "December": 12}
 non_image_folder = output_folder_path / "non_image"
 log_folder = output_folder_path / "log"
 exit_keys = ['esc']
@@ -106,18 +102,18 @@ if input_folder_path.exists() and input_folder_path.is_dir():
 
     if confirm_action(f"Do you want to create/copy content to path {output_folder_path}?"):
         output_folder_path.mkdir(parents=True, exist_ok=True)
-        if sort_by_year:
-            for i in range(newest_folder_year - oldest_folder_year + 1):
-                year = oldest_folder_year + i
-                if sort_by_month:
+        if config.sort_by_year:
+            for i in range(config.newest_folder_year - config.oldest_folder_year + 1):
+                year = config.oldest_folder_year + i
+                if config.sort_by_month:
                     for month in months:
                         month_folder_path = output_folder_path / str(year) / str(month)
                         month_folder_path.mkdir(parents=True, exist_ok=True)
                         print(f"Created directory: {month_folder_path}")
-            else:
-                year_folder_path = output_folder_path / str(year)
-                year_folder_path.mkdir(parents=True, exist_ok=True)
-                print(f"Created directory: {year_folder_path}")
+                else:
+                    year_folder_path = output_folder_path / str(year)
+                    year_folder_path.mkdir(parents=True, exist_ok=True)
+                    print(f"Created directory: {year_folder_path}")
              
         non_image_folder.mkdir(parents=True, exist_ok=True)
         log_folder.mkdir(parents=True, exist_ok=True)
@@ -137,6 +133,7 @@ if input_folder_path.exists() and input_folder_path.is_dir():
 
         try:
             file_extension = file_path.suffix.lower()
+            print(file_extension)
                     
             if file_extension in (".jpg", ".jpeg", ".png", ".cr2"):
                 
@@ -162,20 +159,20 @@ if input_folder_path.exists() and input_folder_path.is_dir():
 
                     
                     if system_jpg:
-                        if sort_by_year:
+                        if config.sort_by_year:
                             image_year = date_taken.strftime("%Y")
-                        if sort_by_month:
+                        if config.sort_by_month:
                             image_month = date_taken.strftime("%m")
                         system_jpg = False
                     else:
-                        if sort_by_year:
+                        if config.sort_by_year:
                             image_year = date_taken.split(":")[0]
-                        if sort_by_month:
+                        if config.sort_by_month:
                             image_month = date_taken.split(":")[1]
 
-                    if sort_by_year:
+                    if config.sort_by_year:
                         base_path = output_folder_path / image_year
-                    elif sort_by_month:
+                    elif config.sort_by_month:
                         base_path = output_folder_path / image_year / list(months.keys())[int(image_month)-1]
                     else:
                         base_path = output_folder_path
@@ -192,10 +189,10 @@ if input_folder_path.exists() and input_folder_path.is_dir():
                         
             elif file_extension in (".mov", ".mp4", ".avi", ".mts", ".3gp", ".wav", ".wma", ".m4a"):
                 date_taken = datetime.datetime.fromtimestamp(file_path.stat().st_mtime)
-                if sort_by_year:
+                if config.sort_by_year:
                     video_year = date_taken.strftime("%Y")
                     base_path = output_folder_path / video_year
-                elif sort_by_month:
+                elif config.sort_by_month:
                     video_year = date_taken.strftime("%Y")
                     video_month = date_taken.strftime("%m")
                     base_path = output_folder_path / video_year / list(months.keys())[int(video_month)-1]
@@ -206,7 +203,10 @@ if input_folder_path.exists() and input_folder_path.is_dir():
                 goal_path = base_path / name_suffix
                 copies = 1
                 while goal_path.exists():
-                    copy_add = f"_copy{copies}"
+                    if copies == 1:
+                        copy_add = f" - Copy"
+                    else:
+                        copy_add = f" - Copy ({copies})"
                     goal_path = base_path / f"{file_path.stem}{copy_add}{file_path.suffix}"
                     copies += 1
                     print(f"[VIDEO] {file_path.relative_to(input_folder_path)}\nDate Taken: {date_taken}\nCopying file to: {goal_path}\n")
@@ -219,7 +219,10 @@ if input_folder_path.exists() and input_folder_path.is_dir():
                 goal_path = non_image_folder / name_suffix
                 copies = 1
                 while goal_path.exists():
-                    copy_add = f"_copy{copies}"
+                    if copies == 1:
+                        copy_add = f" - Copy"
+                    else:
+                        copy_add = f" - Copy ({copies})"
                     goal_path = non_image_folder / f"{file_path.stem}{copy_add}{file_path.suffix}"
                     copies += 1
                 print(f"Copying file to: {goal_path}\n")
@@ -227,10 +230,19 @@ if input_folder_path.exists() and input_folder_path.is_dir():
             
         except Exception:
             print(f"***FAILED to be sorted: {file_path}")
-            print(f"Putting failed content into log folder: {log_folder / f'{file_path.stem}{file_path.suffix}'}\n")
-            if debug_mode:
+            goal_path = log_folder / file_path
+            copies = 1
+            while goal_path.exists():
+                if copies == 1:
+                    copy_add = f" - Copy"
+                else:
+                    copy_add = f" - Copy ({copies})"
+                copies += 1
+            goal_path = log_folder / f"{file_path.stem}{copy_add}{file_path.suffix}"
+            print(f"Putting failed content into log folder: {goal_path}\n")
+            shutil.copy(file_path, goal_path)
+            if config.debug_mode:
                 time.sleep(3)
-            shutil.copy(file_path, log_folder / f"{file_path.stem}{file_path.suffix}")
 
         
     print("*" * 150)
