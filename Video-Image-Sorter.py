@@ -69,7 +69,6 @@ output_folder_path = Path(config.output_folder_path)
 
 #################################################################################################################
 #   MAIN SCRIPT 
-months = {"January": 1, "February": 2, "March": 3, "April": 4, "May": 5, "June": 6, "July": 7, "August": 8, "September": 9, "October": 10, "November": 11, "December": 12}
 non_image_folder = output_folder_path / "non_image"
 log_folder = output_folder_path / "log"
 exit_keys = ['esc']
@@ -105,15 +104,9 @@ if input_folder_path.exists() and input_folder_path.is_dir():
         if config.sort_by_year:
             for i in range(config.newest_folder_year - config.oldest_folder_year + 1):
                 year = config.oldest_folder_year + i
-                if config.sort_by_month:
-                    for month in months:
-                        month_folder_path = output_folder_path / str(year) / str(month)
-                        month_folder_path.mkdir(parents=True, exist_ok=True)
-                        print(f"Created directory: {month_folder_path}")
-                else:
-                    year_folder_path = output_folder_path / str(year)
-                    year_folder_path.mkdir(parents=True, exist_ok=True)
-                    print(f"Created directory: {year_folder_path}")
+                year_folder_path = output_folder_path / str(year)
+                year_folder_path.mkdir(parents=True, exist_ok=True)
+                print(f"Created directory: {year_folder_path}")
              
         non_image_folder.mkdir(parents=True, exist_ok=True)
         log_folder.mkdir(parents=True, exist_ok=True)
@@ -133,7 +126,6 @@ if input_folder_path.exists() and input_folder_path.is_dir():
 
         try:
             file_extension = file_path.suffix.lower()
-            print(file_extension)
                     
             if file_extension in (".jpg", ".jpeg", ".png", ".cr2"):
                 
@@ -161,27 +153,26 @@ if input_folder_path.exists() and input_folder_path.is_dir():
                     if system_jpg:
                         if config.sort_by_year:
                             image_year = date_taken.strftime("%Y")
-                        if config.sort_by_month:
-                            image_month = date_taken.strftime("%m")
                         system_jpg = False
                     else:
                         if config.sort_by_year:
                             image_year = date_taken.split(":")[0]
-                        if config.sort_by_month:
-                            image_month = date_taken.split(":")[1]
 
                     if config.sort_by_year:
                         base_path = output_folder_path / image_year
-                    elif config.sort_by_month:
-                        base_path = output_folder_path / image_year / list(months.keys())[int(image_month)-1]
                     else:
                         base_path = output_folder_path
+
+                    print(base_path)
                         
                     name_suffix = f"{file_path.stem}{file_path.suffix}"
                     goal_path = base_path / name_suffix
                     copies = 1
                     while goal_path.exists():
-                        copy_add = f"_copy{copies}"
+                        if copies == 1:
+                            copy_add = f" - Copy"
+                        else:
+                            copy_add = f" - Copy ({copies})"
                         goal_path = base_path / f"{file_path.stem}{copy_add}{file_path.suffix}"
                         copies += 1
                     print(f"[IMAGE] {file_path.relative_to(input_folder_path)}\nDate Taken: {date_taken}\nCopying file to: {goal_path}\n")
@@ -192,10 +183,6 @@ if input_folder_path.exists() and input_folder_path.is_dir():
                 if config.sort_by_year:
                     video_year = date_taken.strftime("%Y")
                     base_path = output_folder_path / video_year
-                elif config.sort_by_month:
-                    video_year = date_taken.strftime("%Y")
-                    video_month = date_taken.strftime("%m")
-                    base_path = output_folder_path / video_year / list(months.keys())[int(video_month)-1]
                 else:
                     base_path = output_folder_path
                     
