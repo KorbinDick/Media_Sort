@@ -3,7 +3,7 @@
 #   Given a path of a folder that holds disorganzied pictures/videos, this 
 #   script will scan all content of the directory and subdirectories, extract
 #   the creation data of each piece of media, and then create folders based on 
-#   the data etxracted, grouped by month and year
+#   the data etxracted, grouped by year
 #
 #
 #
@@ -134,6 +134,7 @@ if input_folder_path.exists() and input_folder_path.is_dir():
                                 
                     if file_extension in (".jpg", ".jpeg"):
                         exif_data = img._getexif()
+                        print(exif_data)
                         if exif_data is not None:
                             date_taken = exif_data.get(36867)
                         if date_taken is None:
@@ -162,8 +163,6 @@ if input_folder_path.exists() and input_folder_path.is_dir():
                         base_path = output_folder_path / image_year
                     else:
                         base_path = output_folder_path
-
-                    print(base_path)
                         
                     name_suffix = f"{file_path.stem}{file_path.suffix}"
                     goal_path = base_path / name_suffix
