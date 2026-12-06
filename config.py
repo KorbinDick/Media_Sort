@@ -10,6 +10,7 @@
 # If debug_mode is set to True, the script will print additional information about the files being processed and will pause for 3 seconds after each file is copied
 # This can be useful for troubleshooting or understanding the script's behavior
 
+
 input_folder_path = r"D:\test_input"
 output_folder_path = r"D:\test_output"
 sort_by_year = True
