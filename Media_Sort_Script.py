@@ -1,20 +1,24 @@
-##########################################################################################################################################################
-#                                                                   Video/Image Sorter
+#################################################################################################################
+# Video/Image Sorter
 # 
 # 
-#   Given a path of a folder that holds disorganzied pictures/videos, this script will scan all content of the directory and subdirectories, extract
-#   the creation data of each piece of media, and then create folders based on the data etxracted, grouped by month and year
-#
-#   Possible future implementation is to create another new folder to put all non-media files into
-#
-#
+#   Given a path of a folder that holds disorganzied pictures/videos, this 
+#   script will scan all content of the directory and subdirectories, extract
+#   the creation data of each piece of media, and then create folders based on 
+#   the data etxracted, grouped by month and year
 #
 #
-##########################################################################################################################################################
+#
+#
+#
+#################################################################################################################
 
 
-##########################################################################################################################################################
-#                                                              Explanation of imports/modules:
+
+#################################################################################################################
+# Explanation of imports/modules:
+
+
 # pathlib -> represents paths as objects, instead of strings like usually done in other modules
 # reference: https://docs.python.org/3/library/pathlib.html
 
@@ -24,34 +28,32 @@
 # datetime -> for working with dates and times, formatting, and extracting date information from files
 # reference: https://docs.python.org/3/library/datetime.html
 
-# sys ->
-# reference :
+# sys -> for interacting with the Python interpreter, used for exiting the script if error
+# reference : https://docs.python.org/3/library/sys.html
 
-# shutil
-# reference :
+# shutil -> operations for files and collection of files, copying files
+# reference : https://docs.python.org/3/library/shutil.html
 
-# keyboard ->
-# reference :
+# keyboard -> used for exiting the script by hitting ESC, if need be
+# reference : https://pypi.org/project/keyboard/
 
-# 
-# reference :
+# os -> provides ways to interact with file paths
+# reference : https://docs.python.org/3/library/os.html
 
-# os ->
-# reference :
+# time -> used to effectively pause the script for a matter of time
+# reference : https://docs.python.org/3/library/time.html
 
-# time- >
-# reference :
-
-# exifread ->
-# reference :
+# exifread -> for interacting with digital images, extracting exif metadata
+# reference : https://pypi.org/project/ExifRead/
 #
 # Other references:
 # https://stackoverflow.com/questions/237079/how-do-i-get-file-creation-and-modification-date-times
 # EXIF (Exchangeable Image File Format)
-#
-#
-##########################################################################################################################################################
 
+
+
+#################################################################################################################
+#   Python Modules:
 from pathlib import Path
 from PIL import Image
 import datetime
@@ -63,26 +65,19 @@ import time
 import exifread
 
 
-##########################################################################################################################################################
+#################################################################################################################
 #   USER ADJUSTABLE VARIABLES   
-#
-input_folder_path = Path(r"E:\All Pictures\Drives")
+input_folder_path = Path(r"E:\other")
 output_folder_path = Path(r"D:\Drives_Organized")
-
-sort_by_year = False
+sort_by_year = True
 sort_by_month = False
-
 oldest_folder_year = 2000
 newest_folder_year = 2026
-
-
-
 debug_mode = False
-#
-#
-##########################################################################################################################################################
 
-# static variables for debugging and path creation
+
+#################################################################################################################
+#   MAIN SCRIPT 
 months = {"January": 1, "February": 2, "March": 3, "April": 4, "May": 5, "June": 6, "July": 7, "August": 8, "September": 9, "October": 10, "November": 11, "December": 12}
 non_image_folder = output_folder_path / "non_image"
 log_folder = output_folder_path / "log"
@@ -91,7 +86,6 @@ system_jpg = False
 
 
 
-# user functions
 def confirm_action(prompt):
     valid_responses = {"yes": True, "y": True, "no": False, "n": False}
     prompt_suffix = " [Y/n]: "
@@ -113,7 +107,6 @@ def user_interrupt(key):
 
 
 
-# main script execution
 if input_folder_path.exists() and input_folder_path.is_dir():
 
     if confirm_action(f"Do you want to create/copy content to path {output_folder_path}?"):
@@ -150,12 +143,12 @@ if input_folder_path.exists() and input_folder_path.is_dir():
         try:
             file_extension = file_path.suffix.lower()
                     
-            if file_extension in (".jpg", ".jpeg", ".png", ".cr2", ".thm"):
+            if file_extension in (".jpg", ".jpeg", ".png", ".cr2"):
                 
                 with Image.open(file_path) as img:
                     date_taken = None
                                 
-                    if file_extension in (".jpg", ".jpeg", ".thm"):
+                    if file_extension in (".jpg", ".jpeg"):
                         exif_data = img._getexif()
                         if exif_data is not None:
                             date_taken = exif_data.get(36867)
@@ -252,3 +245,6 @@ if input_folder_path.exists() and input_folder_path.is_dir():
 else:
     print(f"CHECK INPUT PATH. IT DOES NOT EXIST OR IS NOT A DIRECTORY. ERROR IN {input_folder_path}")
     sys.exit(1)
+
+
+#################################################################################################################
