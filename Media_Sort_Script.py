@@ -1,7 +1,5 @@
 #################################################################################################################
-# Video/Image Sorter
-# 
-# 
+#   Video-Image Sorter
 #   Given a path of a folder that holds disorganzied pictures/videos, this 
 #   script will scan all content of the directory and subdirectories, extract
 #   the creation data of each piece of media, and then create folders based on 
@@ -9,16 +7,12 @@
 #
 #
 #
-#
-#
 #################################################################################################################
 
 
 
 #################################################################################################################
-# Explanation of imports/modules:
-
-
+#   Explanation of imports/modules:
 # pathlib -> represents paths as objects, instead of strings like usually done in other modules
 # reference: https://docs.python.org/3/library/pathlib.html
 
@@ -78,7 +72,8 @@ debug_mode = False
 
 #################################################################################################################
 #   MAIN SCRIPT 
-months = {"January": 1, "February": 2, "March": 3, "April": 4, "May": 5, "June": 6, "July": 7, "August": 8, "September": 9, "October": 10, "November": 11, "December": 12}
+months = {"January": 1, "February": 2, "March": 3, "April": 4, "May": 5, "June": 6, "July": 7, 
+          "August": 8, "September": 9, "October": 10, "November": 11, "December": 12}
 non_image_folder = output_folder_path / "non_image"
 log_folder = output_folder_path / "log"
 exit_keys = ['esc']
