@@ -99,7 +99,7 @@ def user_interrupt(key):
 
 if input_folder_path.exists() and input_folder_path.is_dir():
 
-    if confirm_action(f"Do you want to create/copy content to path {output_folder_path}?"):
+    if confirm_action(f"Do you want to create/copy content from {input_folder_path} to {output_folder_path}?"):
         output_folder_path.mkdir(parents=True, exist_ok=True)
         if config.sort_by_year:
             for i in range(config.newest_folder_year - config.oldest_folder_year + 1):
@@ -134,13 +134,9 @@ if input_folder_path.exists() and input_folder_path.is_dir():
                                 
                     if file_extension in (".jpg", ".jpeg"):
                         exif_data = img._getexif()
-                        print(exif_data)
                         if exif_data is not None:
                             date_taken = exif_data.get(36867)
-                        if date_taken is None:
-                            mod_time = os.path.getmtime(file_path)
-                            date_taken = datetime.datetime.fromtimestamp(mod_time)
-                            system_jpg = True
+
                     elif file_extension == ".png":
                         info = img.info
                         date_taken = info.get("Creation Time") or info.get("date:create")
@@ -151,13 +147,11 @@ if input_folder_path.exists() and input_folder_path.is_dir():
                                 date_taken = str(tags["EXIF DateTimeOriginal"])
 
                     
-                    if system_jpg:
-                        if config.sort_by_year:
-                            image_year = date_taken.strftime("%Y")
-                        system_jpg = False
-                    else:
-                        if config.sort_by_year:
-                            image_year = date_taken.split(":")[0]
+                    if date_taken is None:
+                        raise Exception(print("IMAGE PUT INTO LOG FOLDER, NO DATE TAKEN/CREATED FOUND"))
+
+                    if config.sort_by_year:
+                        image_year = date_taken.split(":")[0]
 
                     if config.sort_by_year:
                         base_path = output_folder_path / image_year
@@ -175,7 +169,7 @@ if input_folder_path.exists() and input_folder_path.is_dir():
                         goal_path = base_path / f"{file_path.stem}{copy_add}{file_path.suffix}"
                         copies += 1
                     print(f"[IMAGE] {file_path.relative_to(input_folder_path)}\nDate Taken: {date_taken}\nCopying file to: {goal_path}\n")
-                    shutil.copy(file_path, goal_path)
+                    shutil.copy2(file_path, goal_path)
                         
             elif file_extension in (".mov", ".mp4", ".avi", ".mts", ".3gp", ".wav", ".wma", ".m4a"):
                 date_taken = datetime.datetime.fromtimestamp(file_path.stat().st_mtime)
@@ -195,8 +189,8 @@ if input_folder_path.exists() and input_folder_path.is_dir():
                         copy_add = f" - Copy ({copies})"
                     goal_path = base_path / f"{file_path.stem}{copy_add}{file_path.suffix}"
                     copies += 1
-                    print(f"[VIDEO] {file_path.relative_to(input_folder_path)}\nDate Taken: {date_taken}\nCopying file to: {goal_path}\n")
-                shutil.copy(file_path, goal_path)
+                print(f"[VIDEO] {file_path.relative_to(input_folder_path)}\nDate Taken: {date_taken}\nCopying file to: {goal_path}\n")
+                shutil.copy2(file_path, goal_path)
                         
             
             else:
@@ -212,11 +206,11 @@ if input_folder_path.exists() and input_folder_path.is_dir():
                     goal_path = non_image_folder / f"{file_path.stem}{copy_add}{file_path.suffix}"
                     copies += 1
                 print(f"Copying file to: {goal_path}\n")
-                shutil.copy(file_path, goal_path)
+                shutil.copy2(file_path, goal_path)
             
         except Exception:
             print(f"***FAILED to be sorted: {file_path}")
-            goal_path = log_folder / file_path
+            goal_path = log_folder / file_path.name
             copies = 1
             while goal_path.exists():
                 if copies == 1:
@@ -224,9 +218,9 @@ if input_folder_path.exists() and input_folder_path.is_dir():
                 else:
                     copy_add = f" - Copy ({copies})"
                 copies += 1
-            goal_path = log_folder / f"{file_path.stem}{copy_add}{file_path.suffix}"
+                goal_path = log_folder / f"{file_path.stem}{copy_add}{file_path.suffix}"
             print(f"Putting failed content into log folder: {goal_path}\n")
-            shutil.copy(file_path, goal_path)
+            shutil.copy2(file_path, goal_path)
             if config.debug_mode:
                 time.sleep(3)
 
