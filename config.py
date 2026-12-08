@@ -14,6 +14,6 @@
 input_folder_path = r"C:\Users\Korbi\OneDrive\Desktop\Media_Sort\input_test"
 output_folder_path = r"C:\Users\Korbi\OneDrive\Desktop\Media_Sort\output_test"
 sort_by_year = True
-oldest_folder_year = 2022
+oldest_folder_year = 2000
 newest_folder_year = 2026
 debug_mode = False
